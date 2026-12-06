@@ -697,6 +697,30 @@ test('emitSerial()', async t => {
 	t.deepEqual(values, [1, 2, 3, 4, 5]);
 });
 
+test('emitSerial() - delivers events to events() iterators', async t => {
+	const emitter = new Emittery();
+	const iterator = emitter.events('🦄');
+
+	await emitter.emitSerial('🦄', '🌈1');
+	await emitter.emitSerial('🦄', '🌈2');
+
+	t.deepEqual(await iterator.next(), {done: false, value: '🌈1'});
+	t.deepEqual(await iterator.next(), {done: false, value: '🌈2'});
+	t.deepEqual(await iterator.return(), {done: true});
+});
+
+test('emitSerial() - delivers events to anyEvent() iterators', async t => {
+	const emitter = new Emittery();
+	const iterator = emitter.anyEvent();
+
+	await emitter.emitSerial('🦄', '🌈');
+	await emitter.emitSerial('🦊', '🌈2');
+
+	t.deepEqual(await iterator.next(), {done: false, value: ['🦄', '🌈']});
+	t.deepEqual(await iterator.next(), {done: false, value: ['🦊', '🌈2']});
+	t.deepEqual(await iterator.return(), {done: true});
+});
+
 test('emitSerial() - eventName must be a string, symbol, or number', async t => {
 	const emitter = new Emittery();
 

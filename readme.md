@@ -422,6 +422,8 @@ Same as above, but it waits for each listener to resolve before triggering the n
 
 If any of the listeners throw/reject, the returned promise will be rejected with the error and the remaining listeners will *not* be called.
 
+Like `emit()`, events emitted with `emitSerial()` are also delivered to async iterators created with `events()` and `anyEvent()`.
+
 #### onAny(listener, options?: {signal?: AbortSignal})
 
 Subscribe to be notified about any event.
