@@ -385,7 +385,7 @@ export default class Emittery {
 		await Promise.all([
 			...staticListeners.map(async listener => {
 				if (listeners.has(listener)) {
-					return listener(eventData);
+					return listener(eventData, eventName);
 				}
 			}),
 			...staticAnyListeners.map(async listener => {
@@ -414,7 +414,7 @@ export default class Emittery {
 		/* eslint-disable no-await-in-loop */
 		for (const listener of staticListeners) {
 			if (listeners.has(listener)) {
-				await listener(eventData);
+				await listener(eventData, eventName);
 			}
 		}
 

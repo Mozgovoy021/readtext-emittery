@@ -205,6 +205,8 @@ Returns an unsubscribe method.
 
 Using the same listener multiple times for the same event will result in only one method call per emitted event.
 
+The listener is called with the event data as the first argument and the name of the emitted event as the second argument, so a single listener can tell which event fired when subscribed to several events.
+
 ```js
 import Emittery from 'emittery';
 
@@ -220,6 +222,10 @@ emitter.on(['🦄', '🐶'], data => {
 
 emitter.emit('🦄', '🌈'); // log => '🌈' x2
 emitter.emit('🐶', '🍖'); // log => '🍖'
+
+emitter.on(['🦄', '🐶'], (data, eventName) => {
+	console.log(eventName, data);
+});
 ```
 
 You can pass an [abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) to unsubscribe too:

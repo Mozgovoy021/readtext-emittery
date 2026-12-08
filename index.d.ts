@@ -337,11 +337,16 @@ export default class Emittery<
 
 	emitter.emit('🦄', '🌈'); // log => '🌈' x2
 	emitter.emit('🐶', '🍖'); // log => '🍖'
+
+	// The listener receives the name of the emitted event as the second argument
+	emitter.on(['🦄', '🐶'], (data, eventName) => {
+		console.log(eventName, data);
+	});
 	```
 	*/
 	on<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>,
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>,
 		options?: {signal?: AbortSignal}
 	): UnsubscribeFunction;
 
@@ -458,7 +463,7 @@ export default class Emittery<
 	*/
 	off<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>
 	): void;
 
 	/**

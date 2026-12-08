@@ -43,6 +43,46 @@ test('on() - multiple event names', async t => {
 	t.is(count, 3);
 });
 
+test('on() - listener receives eventName as second argument', async t => {
+	const emitter = new Emittery();
+	const eventName = Symbol('eventName');
+	const calls = [];
+	const listener = (data, name) => {
+		calls.push([data, name]);
+	};
+
+	emitter.on(['🦄', '🐶', eventName], listener);
+	await emitter.emit('🦄', 'a');
+	await emitter.emit('🐶', 'b');
+	await emitter.emit(eventName, 'c');
+	t.deepEqual(calls, [['a', '🦄'], ['b', '🐶'], ['c', eventName]]);
+});
+
+test('on() - same listener in separate calls receives the right eventName', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	const listener = (data, name) => {
+		calls.push([data, name]);
+	};
+
+	emitter.on('🦄', listener);
+	emitter.on('🐶', listener);
+	await emitter.emit('🐶', 1);
+	await emitter.emit('🦄', 2);
+	t.deepEqual(calls, [[1, '🐶'], [2, '🦄']]);
+});
+
+test('emitSerial() - listener receives eventName as second argument', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	emitter.on(['🦄', '🐶'], (data, name) => {
+		calls.push([data, name]);
+	});
+	await emitter.emitSerial('🐶', 'x');
+	await emitter.emitSerial('🦄', 'y');
+	t.deepEqual(calls, [['x', '🐶'], ['y', '🦄']]);
+});
+
 test('on() - symbol eventName', async t => {
 	const emitter = new Emittery();
 	const eventName = Symbol('eventName');

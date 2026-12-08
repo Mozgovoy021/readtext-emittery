@@ -68,7 +68,8 @@ type AnyListener = (eventData?: unknown) => void | Promise<void>;
 
 {
 	const ee = new Emittery();
-	expectError(ee.on('anEvent', (data: any, more: any) => undefined));
+	ee.on('anEvent', (data: any, eventName: PropertyKey) => undefined);
+	expectError(ee.on('anEvent', (data: any, eventName: PropertyKey, more: any) => undefined));
 }
 
 // IsDebug
@@ -140,6 +141,17 @@ type AnyListener = (eventData?: unknown) => void | Promise<void>;
 	ee.on(['value', 'other'], argument => {
 		expectType<string | number>(argument);
 	});
+	ee.on('value', (argument, eventName) => {
+		expectType<string>(argument);
+		expectType<'value'>(eventName);
+	});
+	ee.on(['value', 'other'], (argument, eventName) => {
+		expectType<string | number>(argument);
+		expectType<'value' | 'other'>(eventName);
+	});
+	const namedListener = (value: string | number, eventName: 'value' | 'other') => undefined;
+	ee.on(['value', 'other'], namedListener);
+	ee.off(['value', 'other'], namedListener);
 	const listener = (value: string) => undefined;
 	ee.on('value', listener);
 	ee.off('value', listener);
