@@ -43,6 +43,32 @@ test('on() - multiple event names', async t => {
 	t.is(count, 3);
 });
 
+test('on() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const eventName = Symbol('eventName');
+	const calls = [];
+	emitter.on(['🦄', '🐶', eventName], (data, name) => {
+		calls.push([data, name]);
+	});
+
+	await emitter.emit('🦄', 'a');
+	await emitter.emit('🐶', 'b');
+	await emitter.emit(eventName, 'c');
+	t.deepEqual(calls, [['a', '🦄'], ['b', '🐶'], ['c', eventName]]);
+});
+
+test('on() - meta event listener receives the meta event name', async t => {
+	const emitter = new Emittery();
+	const names = [];
+	emitter.on(Emittery.listenerAdded, (data, name) => {
+		names.push(name);
+	});
+
+	emitter.on('🦄', () => {});
+	await delay(10);
+	t.deepEqual(names, [Emittery.listenerAdded]);
+});
+
 test('on() - symbol eventName', async t => {
 	const emitter = new Emittery();
 	const eventName = Symbol('eventName');
@@ -446,6 +472,17 @@ test('once() - supports filter predicate', async t => {
 	t.is(await oncePromise, payload);
 });
 
+test('once() - filter predicate receives the event name', async t => {
+	const emitter = new Emittery();
+	const payload = {value: 42};
+
+	const oncePromise = emitter.once(['data1', 'data2'], (data, eventName) => eventName === 'data2');
+	await emitter.emit('data1', {value: 1});
+	await emitter.emit('data2', payload);
+
+	t.is(await oncePromise, payload);
+});
+
 test('once() - filter predicate must be a function', t => {
 	const emitter = new Emittery();
 	t.throws(
@@ -695,6 +732,19 @@ test('emitSerial()', async t => {
 	await promise;
 
 	t.deepEqual(values, [1, 2, 3, 4, 5]);
+});
+
+test('emitSerial() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	emitter.on(['🦄', '🐶'], async (data, name) => {
+		await delay(10);
+		calls.push([data, name]);
+	});
+
+	await emitter.emitSerial('🦄', 'a');
+	await emitter.emitSerial('🐶', 'b');
+	t.deepEqual(calls, [['a', '🦄'], ['b', '🐶']]);
 });
 
 test('emitSerial() - eventName must be a string, symbol, or number', async t => {
