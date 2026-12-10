@@ -218,8 +218,12 @@ emitter.on(['🦄', '🐶'], data => {
 	console.log(data);
 });
 
-emitter.emit('🦄', '🌈'); // log => '🌈' x2
-emitter.emit('🐶', '🍖'); // log => '🍖'
+emitter.on(['🦄', '🐶'], (data, eventName) => {
+	console.log(eventName, data);
+});
+
+emitter.emit('🦄', '🌈'); // log => '🌈' x2, '🦄 🌈'
+emitter.emit('🐶', '🍖'); // log => '🍖', '🐶 🍖'
 ```
 
 You can pass an [abort signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) to unsubscribe too:
@@ -269,7 +273,9 @@ emitter.on('🦄', data => {
 
 Only events that are not of this type are able to trigger these events.
 
-##### listener(data)
+##### listener(data, eventName)
+
+The listener is called with the event data and the name of the emitted event. The event name is useful when the same listener is subscribed to multiple events.
 
 #### off(eventName | eventName[], listener)
 
@@ -295,11 +301,11 @@ await emitter.emit('🐶', 'b'); // Nothing happens
 await emitter.emit('🦊', 'c'); // Nothing happens
 ```
 
-##### listener(data)
+##### listener(data, eventName)
 
 #### once(eventName | eventName[], predicate?)
 
-Subscribe to one or more events only once. It will be unsubscribed after the first event that matches the predicate (if provided).
+Subscribe to one or more events only once. It will be unsubscribed after the first event that matches the predicate (if provided). The predicate is called with the event data and the event name.
 
 Returns a promise for the event data when `eventName` is emitted and predicate matches (if provided). This promise is extended with an `off` method.
 
