@@ -269,7 +269,21 @@ emitter.on('🦄', data => {
 
 Only events that are not of this type are able to trigger these events.
 
-##### listener(data)
+##### listener(data, eventName)
+
+The listener is called with the event data and the name of the event that was emitted. This makes it possible to use one listener for several events and still tell them apart:
+
+```js
+import Emittery from 'emittery';
+
+const emitter = new Emittery();
+
+emitter.on(['🦄', '🐶'], (data, eventName) => {
+	console.log(eventName, data);
+});
+
+emitter.emit('🐶', '🍖'); // log => '🐶' '🍖'
+```
 
 #### off(eventName | eventName[], listener)
 
@@ -295,7 +309,7 @@ await emitter.emit('🐶', 'b'); // Nothing happens
 await emitter.emit('🦊', 'c'); // Nothing happens
 ```
 
-##### listener(data)
+##### listener(data, eventName)
 
 #### once(eventName | eventName[], predicate?)
 

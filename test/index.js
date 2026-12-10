@@ -43,6 +43,40 @@ test('on() - multiple event names', async t => {
 	t.is(count, 3);
 });
 
+test('on() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const symbolEventName = Symbol('eventName');
+	const calls = [];
+	const listener = (data, eventName) => {
+		calls.push([data, eventName]);
+	};
+
+	emitter.on(['🦄', '🐶', symbolEventName, 42], listener);
+	await emitter.emit('🦄', 'a');
+	await emitter.emit('🐶');
+	await emitter.emit(symbolEventName, 'c');
+	await emitter.emit(42, 'd');
+	t.deepEqual(calls, [
+		['a', '🦄'],
+		[undefined, '🐶'],
+		['c', symbolEventName],
+		['d', 42],
+	]);
+});
+
+test('on() - meta event listener receives the meta event name', async t => {
+	const emitter = new Emittery();
+	const names = [];
+	emitter.on([Emittery.listenerAdded, Emittery.listenerRemoved], (data, eventName) => {
+		names.push(eventName);
+	});
+
+	const off = emitter.on('🦄', () => {});
+	off();
+	await delay(10);
+	t.deepEqual(names, [Emittery.listenerAdded, Emittery.listenerRemoved]);
+});
+
 test('on() - symbol eventName', async t => {
 	const emitter = new Emittery();
 	const eventName = Symbol('eventName');
@@ -695,6 +729,19 @@ test('emitSerial()', async t => {
 	await promise;
 
 	t.deepEqual(values, [1, 2, 3, 4, 5]);
+});
+
+test('emitSerial() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	emitter.on(['🦄', '🐶'], async (data, eventName) => {
+		await delay(5);
+		calls.push([data, eventName]);
+	});
+
+	await emitter.emitSerial('🦄', 'a');
+	await emitter.emitSerial('🐶', 'b');
+	t.deepEqual(calls, [['a', '🦄'], ['b', '🐶']]);
 });
 
 test('emitSerial() - eventName must be a string, symbol, or number', async t => {

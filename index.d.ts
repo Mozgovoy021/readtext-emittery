@@ -319,6 +319,8 @@ export default class Emittery<
 
 	Using the same listener multiple times for the same event will result in only one method call per emitted event.
 
+	The listener is called with the event data and the name of the event that was emitted, which lets a single listener tell apart the events it is subscribed to.
+
 	@returns An unsubscribe method.
 
 	@example
@@ -337,11 +339,17 @@ export default class Emittery<
 
 	emitter.emit('🦄', '🌈'); // log => '🌈' x2
 	emitter.emit('🐶', '🍖'); // log => '🍖'
+
+	emitter.on(['🦄', '🐶'], (data, eventName) => {
+		console.log(eventName, data);
+	});
+
+	emitter.emit('🐶', '🍖'); // log => '🐶' '🍖'
 	```
 	*/
 	on<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>,
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>,
 		options?: {signal?: AbortSignal}
 	): UnsubscribeFunction;
 
@@ -458,7 +466,7 @@ export default class Emittery<
 	*/
 	off<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>
 	): void;
 
 	/**
