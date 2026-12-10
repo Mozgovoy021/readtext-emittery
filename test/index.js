@@ -43,6 +43,49 @@ test('on() - multiple event names', async t => {
 	t.is(count, 3);
 });
 
+test('on() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const symbolEvent = Symbol('eventName');
+	const calls = [];
+	const listener = (data, eventName) => {
+		calls.push([eventName, data]);
+	};
+
+	emitter.on(['🦄', '🐶', symbolEvent, 42], listener);
+	await emitter.emit('🦄', 'a');
+	await emitter.emit('🐶');
+	await emitter.emit(symbolEvent, 'c');
+	await emitter.emit(42, 'd');
+	t.deepEqual(calls, [['🦄', 'a'], ['🐶', undefined], [symbolEvent, 'c'], [42, 'd']]);
+});
+
+test('on() - same listener in separate on() calls receives the event name', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	const listener = (data, eventName) => {
+		calls.push(eventName);
+	};
+
+	emitter.on('🦄', listener);
+	emitter.on('🐶', listener);
+	await emitter.emit('🐶');
+	await emitter.emit('🦄');
+	t.deepEqual(calls, ['🐶', '🦄']);
+});
+
+test('on() - meta event listener receives the meta event name', async t => {
+	const emitter = new Emittery();
+	const names = [];
+	emitter.on([Emittery.listenerAdded, Emittery.listenerRemoved], (data, eventName) => {
+		names.push(eventName);
+	});
+
+	const off = emitter.on('🦄', () => {});
+	off();
+	await delay(0);
+	t.deepEqual(names, [Emittery.listenerAdded, Emittery.listenerRemoved]);
+});
+
 test('on() - symbol eventName', async t => {
 	const emitter = new Emittery();
 	const eventName = Symbol('eventName');
@@ -468,6 +511,21 @@ test('once() - filter predicate with multiple event names', async t => {
 	t.is(await oncePromise, payload);
 });
 
+test('once() - filter predicate receives the event name', async t => {
+	const emitter = new Emittery();
+	const seen = [];
+	const oncePromise = emitter.once(['data1', 'data2'], (data, eventName) => {
+		seen.push(eventName);
+		return eventName === 'data2';
+	});
+
+	await emitter.emit('data1', 1);
+	await emitter.emit('data2', 2);
+
+	t.is(await oncePromise, 2);
+	t.deepEqual(seen, ['data1', 'data2']);
+});
+
 test('once() - filter predicate can be unsubscribed', async t => {
 	const emitter = new Emittery();
 	const oncePromise = emitter.once('data', data => data.ok === true);
@@ -695,6 +753,18 @@ test('emitSerial()', async t => {
 	await promise;
 
 	t.deepEqual(values, [1, 2, 3, 4, 5]);
+});
+
+test('emitSerial() - listener receives the event name', async t => {
+	const emitter = new Emittery();
+	const calls = [];
+	emitter.on(['🦄', '🐶'], (data, eventName) => {
+		calls.push([eventName, data]);
+	});
+
+	await emitter.emitSerial('🦄', 'a');
+	await emitter.emitSerial('🐶', 'b');
+	t.deepEqual(calls, [['🦄', 'a'], ['🐶', 'b']]);
 });
 
 test('emitSerial() - eventName must be a string, symbol, or number', async t => {
