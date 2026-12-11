@@ -319,6 +319,8 @@ export default class Emittery<
 
 	Using the same listener multiple times for the same event will result in only one method call per emitted event.
 
+	The listener is called with the event data and the name of the event that was emitted, which lets one listener subscribed to several events tell them apart.
+
 	@returns An unsubscribe method.
 
 	@example
@@ -335,13 +337,18 @@ export default class Emittery<
 		console.log(data);
 	});
 
+	emitter.on(['🦊', '🐱'], (data, eventName) => {
+		console.log(eventName, data);
+	});
+
 	emitter.emit('🦄', '🌈'); // log => '🌈' x2
 	emitter.emit('🐶', '🍖'); // log => '🍖'
+	emitter.emit('🐱', '🐟'); // log => '🐱' '🐟'
 	```
 	*/
 	on<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>,
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>,
 		options?: {signal?: AbortSignal}
 	): UnsubscribeFunction;
 
@@ -458,14 +465,14 @@ export default class Emittery<
 	*/
 	off<Name extends keyof AllEventData>(
 		eventName: Name | readonly Name[],
-		listener: (eventData: AllEventData[Name]) => void | Promise<void>
+		listener: (eventData: AllEventData[Name], eventName: Name) => void | Promise<void>
 	): void;
 
 	/**
 	Subscribe to one or more events only once. It will be unsubscribed after the first event that matches the predicate (if provided).
 
 	@param eventName - The event name(s) to subscribe to.
-	@param predicate - Optional predicate function to filter event data. The event will only be emitted if the predicate returns true.
+	@param predicate - Optional predicate function to filter event data. It is called with the event data and the event name. The event will only be emitted if the predicate returns true.
 
 	@returns The promise of event data when `eventName` is emitted and predicate matches (if provided). This promise is extended with an `off` method.
 
@@ -496,7 +503,7 @@ export default class Emittery<
 	emitter.emit('data', {ok: true, value: 42}); // Logs {ok: true, value: 42}
 	```
 	*/
-	once<Name extends keyof AllEventData>(eventName: Name | readonly Name[], predicate?: (eventData: AllEventData[Name]) => boolean): EmitteryOncePromise<AllEventData[Name]>;
+	once<Name extends keyof AllEventData>(eventName: Name | readonly Name[], predicate?: (eventData: AllEventData[Name], eventName: Name) => boolean): EmitteryOncePromise<AllEventData[Name]>;
 
 	/**
 	Trigger an event asynchronously, optionally with some data. Listeners are called in the order they were added, but executed concurrently.
